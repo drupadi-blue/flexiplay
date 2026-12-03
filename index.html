@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLEXIPLAY — Bermain Adaptif untuk Anak Autistik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Palet Warna Pastel Lembut (Pink, Kuning, Hijau, Biru) */
+      --bg-main: #FAF8F4;
+      --bg-card: #FFFFFF;
+      --text-main: #2F3E46;
+      --text-muted: #5C6F78;
+
+      --pink-soft: #F9DCE2;
+      --pink-border: #EAB4BF;
+      --pink-deep: #B55D6E;
+
+      --yellow-soft: #FDF0C7;
+      --yellow-border: #EED484;
+      --yellow-deep: #9B781E;
+
+      --green-soft: #D6EFE0;
+      --green-border: #9FD3B4;
+      --green-deep: #347A54;
+
+      --blue-soft: #D4E9FA;
+      --blue-border: #9AC6EB;
+      --blue-deep: #366FA0;
+
+      --shadow-soft: 0 8px 24px rgba(47, 62, 70, 0.06);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-pill: 999px;
+      --transition: 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Mode Tenang (Mengurangi saturasi & animasi untuk sensitivitas sensorik) */
+    body.calm-mode {
+      filter: saturate(0.75) brightness(0.96);
+    }
+    body.calm-mode * {
+      transition-duration: 0.05s !important;
+      animation: none !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      font-size: 17px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigasi */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #EFECE6;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 18px;
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--pink-soft), var(--yellow-soft), var(--green-soft), var(--blue-soft));
+      border: 2px solid var(--green-border);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--text-main);
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      color: var(--text-main);
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .quick-sensory {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #E4E0D8;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill-toggle.active-green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-deep);
+    }
+
+    .pill-toggle.active-blue {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue-deep);
+    }
+
+    /* Navigasi Utama */
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+
+    .nav-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 2px solid transparent;
+      background: #F3F0EA;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 46px;
+    }
+
+    .nav-btn:hover { transform: translateY(-1px); }
+    .nav-btn[data-tab="home"].active { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-deep); }
+    .nav-btn[data-tab="flexishape"].active { background: var(--green-soft); border-color: var(--green-border); color: var(--green-deep); }
+    .nav-btn[data-tab="routine"].active { background: var(--yellow-soft); border-color: var(--yellow-border); color: var(--yellow-deep); }
+    .nav-btn[data-tab="emotion"].active { background: var(--pink-soft); border-color: var(--pink-border); color: var(--pink-deep); }
+    .nav-btn[data-tab="connect"].active { background: #E9E4F5; border-color: #C7BBE3; color: #54427A; }
+
+    /* Kontainer Utama */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Komponen Kartu Umum */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 2px solid #F0ECE4;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, #E8F4FD 0%, #E7F6EC 50%, #FDF4D7 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      border: 2px solid #E2ECE9;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--green-deep);
+      border: 2px solid var(--green-border);
+      margin-bottom: 12px;
+    }
+
+    .hero-banner h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+
+    .hero-banner p {
+      font-size: 17px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      color: var(--green-deep);
+      padding: 14px 24px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: #C4E7D2;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      border: 2px solid var(--blue-border);
+      color: var(--blue-deep);
+      padding: 14px 22px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: var(--transition);
+      min-height: 52px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .feature-card {
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+    .fc-green { background: var(--green-soft); border-color: var(--green-border); }
+    .fc-yellow { background: var(--yellow-soft); border-color: var(--yellow-border); }
+    .fc-pink { background: var(--pink-soft); border-color: var(--pink-border); }
+    .fc-blue { background: var(--blue-soft); border-color: var(--blue-border); }
+
+    .fc-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+    }
+
+    .feature-card h3 { font-size: 19px; font-weight: 900; }
+    .feature-card p { font-size: 15px; color: var(--text-main); opacity: 0.9; }
+
+    /* ================== FLEXISHAPE (GAME KOGNITIF) ================== */
+    .game-shell {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      border: 3px solid var(--green-border);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .level-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .level-pill {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #E5E0D8;
+      background: #FAF8F4;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .level-pill.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue-deep);
+    }
+
+    .star-counter {
+      background: var(--yellow-soft);
+      border: 2px solid var(--yellow-border);
+      color: var(--yellow-deep);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-weight: 900;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Kotak Aturan Saat Ini */
+    .rule-banner {
+      background: #EBF5EF;
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .rule-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--green-deep);
+    }
+
+    .rule-title {
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .rule-visual-cue {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--green-border);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    /* Area Bermain Objek */
+    .play-board {
+      background: #F4F9F6;
+      border-radius: var(--radius-lg);
+      padding: 26px 18px;
+      border: 2px dashed #BDDAC7;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .shapes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .shape-btn {
+      background: #FFFFFF;
+      border: 3px solid #DCE5E0;
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      max-width: 150px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.04);
+      position: relative;
+      padding: 14px;
+    }
+
+    .shape-btn:hover {
+      transform: scale(1.04);
+      border-color: var(--blue-border);
+    }
+
+    .shape-btn.matched {
+      background: var(--green-soft);
+      border-color: var(--green-deep);
+      transform: scale(0.95);
+    }
+
+    .shape-btn.matched::after {
+      content: "✓";
+      position: absolute;
+      top: -6px;
+      right: -2px;
+      width: 34px;
+      height: 34px;
+      background: var(--green-deep);
+      color: #FFFFFF;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      border: 3px solid #FFFFFF;
+    }
+
+    .shape-btn.hint-pulse {
+      border-color: var(--yellow-deep);
+      background: var(--yellow-soft);
+      animation: softPulse 1.4s infinite;
+    }
+
+    .shape-btn.gentle-nudge {
+      opacity: 0.6;
+      transform: scale(0.96);
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(238, 212, 132, 0.7); }
+      50% { box-shadow: 0 0 0 14px rgba(238, 212, 132, 0); }
+    }
+
+    /* Pesan Umpan Balik Ramah Anak */
+    .feedback-box {
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      background: var(--blue-soft);
+      color: var(--blue-deep);
+      font-weight: 800;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 18px;
+      transition: var(--transition);
+    }
+
+    .feedback-box.success {
+      background: var(--green-soft);
+      color: var(--green-deep);
+    }
+
+    .feedback-box.gentle {
+      background: var(--yellow-soft);
+      color: var(--yellow-deep);
+    }
+
+    /* Kontrol Anak: HELP / READY TO SHIFT / STOP */
+    .child-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ctrl-btn {
+      min-height: 56px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .ctrl-help {
+      background: var(--yellow-soft);
+      border: 2px solid var(--yellow-border);
+      color: var(--yellow-deep);
+    }
+
+    .ctrl-shift {
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      color: var(--green-deep);
+    }
+
+    .ctrl-stop {
+      background: var(--pink-soft);
+      border: 2px solid var(--pink-border);
+      color: var(--pink-deep);
+    }
+
+    .ctrl-btn:hover { transform: translateY(-2px); }
+
+    /* Overlay Preview Perubahan Aturan & Jeda Tenang */
+    .inline-modal {
+      background: #FFFFFF;
+      border: 3px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      text-align: center;
+      margin-top: 16px;
+      box-shadow: var(--shadow-soft);
+      display: none;
+    }
+
+    .inline-modal.show { display: block; animation: fadeIn 0.3s ease; }
+    .inline-modal h3 { font-size: 23px; font-weight: 900; margin-bottom: 10px; }
+    .inline-modal p { font-size: 17px; color: var(--text-muted); margin-bottom: 18px; }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    /* ================== JADWAL VISUAL & TIMER ================== */
+    .routine-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 20px;
+    }
+
+    .schedule-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .sched-col {
+      background: #FAF8F4;
+      border: 2px solid #EAE5DC;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      min-height: 280px;
+    }
+
+    .sched-col h4 {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sched-item {
+      background: #FFFFFF;
+      border: 2px solid var(--blue-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .sched-item:hover { transform: translateX(3px); }
+    .sched-item.done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      opacity: 0.92;
+    }
+    .sched-item.change-card {
+      background: var(--yellow-soft);
+      border: 2px dashed var(--yellow-deep);
+    }
+
+    .sched-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .sched-emoji {
+      font-size: 26px;
+      width: 44px;
+      height: 44px;
+      background: #FAF8F4;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Timer Visual Menyusut */
+    .visual-timer-box {
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 28px;
+      background: #FFFFFF;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      border: 2px solid var(--blue-border);
+      margin: 16px 0;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--green-border), var(--yellow-border));
+      border-radius: var(--radius-pill);
+      transition: width 0.5s linear;
+    }
+
+    /* Token Board */
+    .token-board {
+      background: var(--yellow-soft);
+      border: 2px solid var(--yellow-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .token-slots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .token-slot {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 2px dashed var(--yellow-deep);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .token-slot.filled {
+      background: #FFF9E2;
+      border-style: solid;
+      transform: scale(1.06);
+    }
+
+    /* ================== EMOSI & AAC ================== */
+    .aac-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .aac-btn {
+      background: #FFFFFF;
+      border: 3px solid var(--pink-border);
+      border-radius: var(--radius-md);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      transition: var(--transition);
+      min-height: 130px;
+      justify-content: center;
+    }
+
+    .aac-btn:nth-child(2n) { border-color: var(--blue-border); background: #F5FAFF; }
+    .aac-btn:nth-child(3n) { border-color: var(--green-border); background: #F4FBF6; }
+    .aac-btn:nth-child(4n) { border-color: var(--yellow-border); background: #FFFCF0; }
+    .aac-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+    .aac-btn:active { transform: scale(0.97); }
+    .aac-emoji { font-size: 38px; }
+
+    .emotion-quiz {
+      margin-top: 24px;
+      background: #FFF9FB;
+      border: 2px solid var(--pink-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .emotion-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .emo-choice {
+      background: #FFFFFF;
+      border: 2px solid #E5DCE0;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 16px;
+      transition: var(--transition);
+    }
+    .emo-choice:hover { border-color: var(--pink-deep); }
+    .emo-choice.correct { background: var(--green-soft); border-color: var(--green-deep); color: var(--green-deep); }
+
+    /* ================== FLEXIPLAY CONNECT (PENDAMPING) ================== */
+    .connect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: #FAF8F4;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 2px solid #ECE7DE;
+    }
+
+    .stat-val { font-size: 26px; font-weight: 900; color: var(--blue-deep); }
+    .stat-lbl { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+    .engine-rec {
+      background: var(--green-soft);
+      border: 2px solid var(--green-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #EFECE6;
+      gap: 12px;
+    }
+
+    .cycle-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cycle-step {
+      background: #FAF8F4;
+      border: 2px solid #E8E3D9;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .cycle-step strong { display: block; color: var(--blue-deep); margin-bottom: 4px; }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-top: 2px solid #EFECE6;
+      background: #FFFFFF;
+    }
+
+    /* Responsif HP & Tablet */
+    @media (max-width: 820px) {
+      .hero-banner { grid-template-columns: 1fr; padding: 22px; }
+      .routine-layout { grid-template-columns: 1fr; }
+      .schedule-columns { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      body { font-size: 16px; }
+      .shapes-grid { gap: 12px; }
+      .child-controls { grid-template-columns: 1fr; }
+      .brand-text h1 { font-size: 20px; }
+      .card, .game-shell { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER & NAVIGASI -->
+  <header>
+    <div class="header-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">FP</div>
+          <div class="brand-text">
+            <h1>FLEXIPLAY</h1>
+            <p>Embracing differences, exploring changes.</p>
+          </div>
+        </div>
+
+        <div class="quick-sensory">
+          <button id="toggleSoundBtn" class="pill-toggle active-green" onclick="toggleSound()">
+            🔊 Suara Lembut: Aktif
+          </button>
+          <button id="toggleCalmBtn" class="pill-toggle" onclick="toggleCalmMode()">
+            🌿 Mode Tenang: Mati
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Menu Utama">
+        <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠 Beranda</button>
+        <button class="nav-btn" data-tab="flexishape" onclick="switchTab('flexishape')">🧩 FlexiShape (Main Aturan)</button>
+        <button class="nav-btn" data-tab="routine" onclick="switchTab('routine')">📅 Jadwal & Timer</button>
+        <button class="nav-btn" data-tab="emotion" onclick="switchTab('emotion')">💬 Emosi & Suara (AAC)</button>
+        <button class="nav-btn" data-tab="connect" onclick="switchTab('connect')">👩‍🏫 Pendamping (Connect)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 1. BERANDA ==================== -->
+    <section id="tab-home" class="section active">
+      <div class="hero-banner">
+        <div>
+          <span class="hero-badge">🌱 Stimulasi Fleksibilitas Kognitif Anak Autistik</span>
+          <h2>Belajar Mengenal Perubahan dengan Cara yang Tenang & Terprediksi</h2>
+          <p>
+            <strong>FLEXIPLAY</strong> membantu anak mengeksplorasi aturan baru secara bertahap tanpa tekanan waktu,
+            dengan kendali penuh di tangan anak: boleh mencoba, meminta bantuan, mengulang, atau beristirahat kapan saja.
+          </p>
+          <div class="cta-group">
+            <button class="btn-primary" onclick="switchTab('flexishape')">▶ Mulai Bermain FlexiShape</button>
+            <button class="btn-secondary" onclick="switchTab('connect')">Panduan Orang Tua & Guru</button>
+          </div>
+        </div>
+
+        <!-- Ilustrasi Mini Konsep FlexiShape (Sesuai Hal 1 & 8 PDF) -->
+        <div class="card" style="background:#EDF6F0; border-color: var(--green-border); text-align:center;">
+          <div style="background:#fff; display:inline-block; padding:6px 16px; border-radius:999px; font-weight:800; font-size:14px; border:2px solid var(--green-border); margin-bottom:14px;">
+            ATURAN SAAT INI: WARNA PINK
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:240px; margin:0 auto 14px;">
+            <div style="background:#fff; border-radius:50%; padding:10px; border:2px solid var(--green-border);">
+              <svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="15" fill="#E99CAE"/></svg>
+            </div>
+            <div style="background:#fff; border-radius:50%; padding:10px; border:2px solid #DCE5E0;">
+              <svg viewBox="0 0 40 40" width="32" height="32"><rect x="7" y="7" width="26" height="26" rx="5" fill="#94BCE3"/></svg>
+            </div>
+            <div style="background:#fff; border-radius:50%; padding:10px; border:2px solid var(--green-border);">
+              <svg viewBox="0 0 40 40" width="32" height="32"><polygon points="20,5 35,34 5,34" fill="#E99CAE"/></svg>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:6px; font-size:12px; font-weight:800;">
+            <span style="background:var(--yellow-soft); padding:4px 10px; border-radius:99px;">BANTUAN</span>
+            <span style="background:var(--green-soft); padding:4px 10px; border-radius:99px;">SIAP BERUBAH</span>
+            <span style="background:var(--pink-soft); padding:4px 10px; border-radius:99px;">JEDA</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="feature-card fc-green" onclick="switchTab('flexishape')">
+          <div class="fc-icon">🧩</div>
+          <h3>1. FlexiShape (DCCS)</h3>
+          <p>Objek yang sama, aturan berubah bertahap (Warna → Bentuk → Ukuran) dengan pratinjau sebelum berubah.</p>
+        </div>
+
+        <div class="feature-card fc-yellow" onclick="switchTab('routine')">
+          <div class="fc-icon">📅</div>
+          <h3>2. Jadwal & Timer Visual</h3>
+          <p>Rutinitas harian interaktif dengan kartu "Perubahan Jadwal", timer warna menyusut, & papan token bintang.</p>
+        </div>
+
+        <div class="feature-card fc-pink" onclick="switchTab('emotion')">
+          <div class="fc-icon">💬</div>
+          <h3>3. Emosi & Papan Suara</h3>
+          <p>Kartu komunikasi (AAC) kosakata Indonesia & gim lembut mengenali ekspresi emosi sehari-hari.</p>
+        </div>
+
+        <div class="feature-card fc-blue" onclick="switchTab('connect')">
+          <div class="fc-icon">📊</div>
+          <h3>4. FlexiPlay Connect</h3>
+          <p>Dashboard orang tua & guru: pengaturan sensorik, riwayat sesi, serta rekomendasi adaptif otomatis.</p>
+        </div>
+      </div>
+
+      <!-- Siklus Belajar FlexiShift -->
+      <div class="card">
+        <h3 style="font-size:20px; font-weight:900; margin-bottom:6px;">🔄 Siklus Belajar FlexiShift</h3>
+        <p style="color:var(--text-muted); font-size:15px;">Perubahan aturan menjadi bagian inti permainan yang aman, bukan sekadar menaikkan tingkat kesulitan.</p>
+        <div class="cycle-steps">
+          <div class="cycle-step"><strong>01 Explore</strong> Mengenal objek & warna dengan bebas.</div>
+          <div class="cycle-step"><strong>02 Familiarize</strong> Bermain satu aturan secara konsisten.</div>
+          <div class="cycle-step"><strong>03 Preview</strong> Mengenal aturan baru lewat petunjuk jelas.</div>
+          <div class="cycle-step"><strong>04 Choose</strong> Anak memilih: coba, minta bantuan, atau ulang.</div>
+          <div class="cycle-step"><strong>05 Shift</strong> Mengeksplorasi strategi alternatif pada objek sama.</div>
+          <div class="cycle-step"><strong>06 Reflect</strong> Riwayat & catatan pendamping tersimpan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. FLEXISHAPE (PERMAINAN INTI) ==================== -->
+    <section id="tab-flexishape" class="section">
+      <div class="game-shell">
+        <div class="game-top-bar">
+          <div class="level-pills" role="group" aria-label="Pilih Level Permainan">
+            <button class="level-pill" data-lvl="0" onclick="setGameLevel(0)">Level 0: Eksplorasi</button>
+            <button class="level-pill active" data-lvl="1" onclick="setGameLevel(1)">Level 1: Satu Aturan</button>
+            <button class="level-pill" data-lvl="2" onclick="setGameLevel(2)">Level 2: Perubahan Terpandu</button>
+            <button class="level-pill" data-lvl="3" onclick="setGameLevel(3)">Level 3: Multi Aturan</button>
+          </div>
+          <div class="star-counter">⭐ Bintang: <span id="starCountDisplay">0</span></div>
+        </div>
+
+        <!-- Indikator Aturan -->
+        <div class="rule-banner">
+          <div>
+            <div class="rule-label" id="rulePhaseLabel">ATURAN SAAT INI</div>
+            <div class="rule-title" id="ruleTitleText">Sentuh semua warna PINK</div>
+          </div>
+          <div class="rule-visual-cue" id="ruleVisualCue">
+            <!-- Diisi otomatis oleh JS -->
+          </div>
+        </div>
+
+        <!-- Area Bermain -->
+        <div class="play-board" id="playBoard">
+          <div class="shapes-grid" id="shapesGrid">
+            <!-- 6 Objek FlexiShape (Lingkaran, Kotak, Segitiga - Pink & Biru) -->
+          </div>
+
+          <!-- Modal Pratinjau Perubahan Aturan (Predictability & Gradual Change) -->
+          <div class="inline-modal" id="shiftPreviewModal">
+            <h3>✨ Hebat! Kamu sudah selesai.</h3>
+            <p id="previewNextText">
+              Sebentar lagi aturannya akan berubah. Berikutnya kita coba mencari <strong>BENTUK LINGKARAN</strong> menggunakan benda yang sama.
+            </p>
+            <div class="modal-actions">
+              <button class="ctrl-btn ctrl-shift" onclick="confirmRuleShift()">✅ Siap Berubah!</button>
+              <button class="ctrl-btn ctrl-help" onclick="repeatCurrentRule()">🔁 Ulangi Aturan Ini</button>
+              <button class="ctrl-btn ctrl-stop" onclick="triggerCalmBreak()">⏸️ Istirahat Sebentar</button>
+            </div>
+          </div>
+
+          <!-- Modal Istirahat Tanpa Penalti -->
+          <div class="inline-modal" id="stopPauseModal" style="border-color: var(--pink-border); background:#FFF9FB;">
+            <h3>🌸 Waktunya Jeda Tenang</h3>
+            <p>
+              Tidak apa-apa untuk berhenti atau beristirahat. Tarik napas pelan... lalu hembuskan.
+              Kamu bisa lanjut bermain kapan saja saat sudah siap.
+            </p>
+            <div class="modal-actions">
+              <button class="btn-primary" onclick="resumeFromBreak()">🌱 Saya Sudah Siap Lanjut</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Umpan Balik Lembut -->
+        <div class="feedback-box" id="gameFeedback">
+          Ketuk gambar yang sesuai aturan di atas. Tidak ada batas waktu ya! 😊
+        </div>
+
+        <!-- 3 Tombol Kendali Anak (Sesuai Desain PDF Hal 1 & 8) -->
+        <div class="child-controls">
+          <button class="ctrl-btn ctrl-help" onclick="giveHint()">💡 Bantuan (Help)</button>
+          <button class="ctrl-btn ctrl-shift" onclick="requestManualShift()">🔄 Siap Berubah (Shift)</button>
+          <button class="ctrl-btn ctrl-stop" onclick="triggerCalmBreak()">✋ Berhenti / Jeda (Stop)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. JADWAL VISUAL, PERUBAHAN & TIMER ==================== -->
+    <section id="tab-routine" class="section">
+      <div class="routine-layout">
+        <!-- Jadwal Visual Digital Interaktif -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h2 style="font-size:22px; font-weight:900;">📅 Jadwal Pagi Interaktif</h2>
+              <p style="font-size:15px; color:var(--text-muted);">Ketuk kegiatan jika sudah selesai untuk memindahkannya ke kolom "Selesai".</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="pill-toggle" style="background:var(--yellow-soft); border-color:var(--yellow-border); color:var(--yellow-deep);" onclick="toggleScheduleChange()">
+                ⚡ Simulasi Perubahan Jadwal
+              </button>
+              <button class="pill-toggle" onclick="resetSchedule()">🔄 Reset Jadwal</button>
+            </div>
+          </div>
+
+          <!-- Notifikasi Perubahan Jadwal -->
+          <div id="scheduleChangeNotice" style="display:none; margin-top:14px; background:var(--yellow-soft); border:2px solid var(--yellow-border); padding:14px; border-radius:16px; font-weight:800; color:var(--yellow-deep);">
+            🌧️ Kartu Perubahan Jadwal Aktif: Hari ini hujan, jadi "Main di Taman" diganti menjadi "Bermain Balok di Rumah". Perubahan tetap menyenangkan!
+          </div>
+
+          <div class="schedule-columns">
+            <div class="sched-col">
+              <h4>📋 Akan Dilakukan</h4>
+              <div id="todoList"></div>
+            </div>
+            <div class="sched-col" style="background:#F2FBF5; border-color:var(--green-border);">
+              <h4>✅ Sudah Selesai</h4>
+              <div id="doneList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timer Visual & Papan Token Bintang -->
+        <div>
+          <div class="visual-timer-box">
+            <h3 style="font-size:20px; font-weight:900; color:var(--blue-deep);">⏳ Timer Visual Menunggu</h3>
+            <p style="font-size:14px; color:var(--text-muted); margin-top:4px;">Warna menyusut perlahan tanpa angka yang bikin cemas.</p>
+
+            <div class="timer-track">
+              <div class="timer-fill" id="visualTimerFill"></div>
+            </div>
+            <div id="timerStatusText" style="font-weight:800; font-size:16px; color:var(--blue-deep); margin-bottom:14px;">
+              Pilih durasi untuk mulai menunggu dengan tenang
+            </div>
+
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+              <button class="pill-toggle active-blue" onclick="startVisualTimer(10)">10 Detik (Demo)</button>
+              <button class="pill-toggle active-blue" onclick="startVisualTimer(30)">30 Detik</button>
+              <button class="pill-toggle active-blue" onclick="startVisualTimer(60)">1 Menit</button>
+              <button class="pill-toggle" onclick="stopVisualTimer()">⏹ Berhenti</button>
+            </div>
+          </div>
+
+          <div class="token-board">
+            <h3 style="font-size:20px; font-weight:900; color:var(--yellow-deep);">🌟 Papan Token (5 Bintang)</h3>
+            <p style="font-size:14px; color:var(--text-muted);">Kumpulkan 5 bintang dari jadwal atau FlexiShape untuk hadiah favorit!</p>
+            <div class="token-slots" id="tokenSlots"></div>
+            <div id="tokenRewardText" style="font-weight:800; font-size:15px; color:var(--yellow-deep);">
+              Selesai 5 bintang, boleh main balon! 🎈
+            </div>
+            <button class="pill-toggle" style="margin-top:12px;" onclick="addManualStar()">+ Tambah 1 Bintang</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. EMOSI & PAPAN KOMUNIKASI (AAC) ==================== -->
+    <section id="tab-emotion" class="section">
+      <div class="card">
+        <h2 style="font-size:22px; font-weight:900;">💬 Papan Komunikasi Sederhana (AAC Bahasa Indonesia)</h2>
+        <p style="color:var(--text-muted); font-size:15px;">Ketuk kartu bergambar untuk menyampaikan keinginan dengan suara lembut & tampilan jelas.</p>
+
+        <div id="aacDisplayBanner" style="margin-top:14px; background:var(--blue-soft); border:2px solid var(--blue-border); border-radius:16px; padding:14px 18px; font-weight:900; font-size:20px; color:var(--blue-deep); text-align:center;">
+          Ketuk salah satu kartu di bawah ini...
+        </div>
+
+        <div class="aac-grid">
+          <button class="aac-btn" onclick="speakAAC('Aku butuh jeda sebentar', '⏸️')">
+            <span class="aac-emoji">⏸️</span>
+            <span>Mau Jeda</span>
+          </button>
+          <button class="aac-btn" onclick="speakAAC('Tolong bantu aku', '🙋')">
+            <span class="aac-emoji">🙋</span>
+            <span>Minta Bantuan</span>
+          </button>
+          <button class="aac-btn" onclick="speakAAC('Aku sudah selesai', '✅')">
+            <span class="aac-emoji">✅</span>
+            <span>Sudah Selesai</span>
+          </button>
+          <button class="aac-btn" onclick="speakAAC('Aku mau bermain lagi', '🔄')">
+            <span class="aac-emoji">🔄</span>
+            <span>Mau Lagi</span>
+          </button>
+          <button class="aac-btn" onclick="speakAAC('Aku mau minum air', '🥤')">
+            <span class="aac-emoji">🥤</span>
+            <span>Mau Minum</span>
+          </button>
+          <button class="aac-btn" onclick="speakAAC('Aku merasa senang', '😊')">
+            <span class="aac-emoji">😊</span>
+            <span>Aku Senang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Gim Edukatif Emosi (Sesuai PDF 1 poin 5) -->
+      <div class="emotion-quiz">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <h3 style="font-size:21px; font-weight:900; color:var(--pink-deep);">🎭 Cerita & Mengenal Emosi</h3>
+          <button class="pill-toggle" onclick="nextEmotionStory()">Cerita Berikutnya ➡</button>
+        </div>
+        <p id="emotionPrompt" style="font-size:19px; font-weight:800; margin-top:12px;">
+          "Rina jatuh saat bermain di halaman. Bagaimana perasaan Rina?"
+        </p>
+        <div class="emotion-options" id="emotionOptions"></div>
+        <div id="emotionFeedback" style="margin-top:14px; font-weight:800; font-size:16px; color:var(--text-muted);">
+          Pilih ekspresi yang paling cocok ya!
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MODE PENDAMPING (FLEXIPLAY CONNECT) ==================== -->
+    <section id="tab-connect" class="section">
+      <div class="connect-grid">
+        <!-- Ringkasan Riwayat & Adaptive Play Engine -->
+        <div class="card">
+          <h2 style="font-size:21px; font-weight:900;">📊 FlexiPlay Connect — Riwayat & Rekomendasi</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Data aktivitas sesi ini untuk membantu pendamping merencanakan bermain berikutnya (bukan penilaian klinis).</p>
+
+          <div class="stat-row">
+            <div class="stat-box">
+              <div class="stat-val" id="statCompleted">0</div>
+              <div class="stat-lbl">Aturan Diselesaikan</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statShifts">0</div>
+              <div class="stat-lbl">Perubahan (Shift) Dicoba</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statHelps">0</div>
+              <div class="stat-lbl">Permintaan Bantuan</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statStops">0</div>
+              <div class="stat-lbl">Pilihan Jeda / Berhenti</div>
+            </div>
+          </div>
+
+          <div class="engine-rec">
+            <strong style="color:var(--green-deep); display:block; margin-bottom:4px;">🤖 Adaptive Play Engine (Rule-Based)</strong>
+            <p id="adaptiveRecText" style="font-size:15px; font-weight:700;">
+              Anak baru memulai sesi. Pertahankan eksplorasi nyaman di Level 0 atau Level 1 sebelum mengenalkan perubahan aturan.
+            </p>
+          </div>
+
+          <button class="pill-toggle" style="margin-top:14px;" onclick="resetAllStats()">🗑️ Reset Riwayat Sesi</button>
+        </div>
+
+        <!-- Pengaturan Sensorik & Landasan Psikologi -->
+        <div class="card">
+          <h2 style="font-size:21px; font-weight:900;">🎛️ Personalisasi Sensorik & Info Ilmiah</h2>
+
+          <div class="setting-item">
+            <div>
+              <strong>Suara Lembut & Narasi</strong>
+              <div style="font-size:13px; color:var(--text-muted);">Nada lembut saat berhasil & suara AAC Indonesia</div>
+            </div>
+            <button id="connectSoundBtn" class="pill-toggle active-green" onclick="toggleSound()">Aktif</button>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <strong>Mode Tenang (Low Sensory)</strong>
+              <div style="font-size:13px; color:var(--text-muted);">Kurangi animasi dan turunkan kontras warna</div>
+            </div>
+            <button id="connectCalmBtn" class="pill-toggle" onclick="toggleCalmMode()">Mati</button>
+          </div>
+
+          <div class="setting-item" style="border-bottom:none;">
+            <div>
+              <strong>Petunjuk Visual Tambahan</strong>
+              <div style="font-size:13px; color:var(--text-muted);">Tampilkan contoh gambar di kotak aturan</div>
+            </div>
+            <button id="connectHintVisualBtn" class="pill-toggle active-blue" onclick="toggleVisualCue()">Aktif</button>
+          </div>
+
+          <div style="background:#FAF8F4; border-radius:16px; padding:16px; margin-top:12px; border:2px solid #EAE4DA; font-size:14px;">
+            <strong style="display:block; margin-bottom:6px;">📘 Landasan Psikologi & Batasan Ilmiah</strong>
+            <ul style="padding-left:18px; color:var(--text-muted); display:grid; gap:6px;">
+              <li><strong>Terinspirasi DCCS:</strong> Anak mengelompokkan objek yang sama dengan aturan berbeda secara bertahap.</li>
+              <li><strong>Predictable & Child-Centered:</strong> Perubahan didahului pratinjau; anak memiliki hak penuh untuk meminta bantuan atau jeda.</li>
+              <li><strong>Batasan:</strong> FLEXIPLAY adalah media pendukung pembelajaran & bermain adaptif, <em>bukan</em> alat diagnosis medis maupun pengganti terapi profesional.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>FLEXIPLAY</strong> — Adaptive Play for Autistic Children · Embracing differences, exploring changes.
+  </footer>
+
+  <script>
+    /* ============================================================
+       STATE APLIKASI & PENGATURAN SENSORIK
+    ============================================================ */
+    const state = {
+      soundEnabled: true,
+      calmMode: false,
+      visualCueEnabled: true,
+      stars: 0,
+      stats: {
+        completed: 0,
+        shifts: 0,
+        helps: 0,
+        stops: 0
+      },
+      game: {
+        level: 1,
+        ruleIndex: 0,
+        matchedIds: [],
+        awaitingShift: false
+      }
+    };
+
+    // Muat state dari localStorage jika ada
+    try {
+      const saved = localStorage.getItem('flexiplay_state_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        state.stars = parsed.stars || 0;
+        if (parsed.stats) state.stats = parsed.stats;
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('flexiplay_state_v1', JSON.stringify({
+          stars: state.stars,
+          stats: state.stats
+        }));
+      } catch (e) {}
+      updateConnectDashboard();
+    }
+
+    /* ============================================================
+       SUARA LEMBUT (WEB AUDIO API - TANPA SUARA MENGEJUTKAN)
+    ============================================================ */
+    let audioCtx = null;
+    function playGentleTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine'; // Gelombang sinus sangat lembut
+
+        if (type === 'match') {
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.14); // E5
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.32);
+        } else if (type === 'complete') {
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.08, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + i * 0.11); o.stop(now + i * 0.11 + 0.36);
+          });
+        } else if (type === 'tap') {
+          osc.frequency.setValueAtTime(392, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.13);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const lbl = state.soundEnabled ? '🔊 Suara Lembut: Aktif' : '🔇 Suara: Mati';
+      document.getElementById('toggleSoundBtn').textContent = lbl;
+      document.getElementById('toggleSoundBtn').classList.toggle('active-green', state.soundEnabled);
+      document.getElementById('connectSoundBtn').textContent = state.soundEnabled ? 'Aktif' : 'Mati';
+      document.getElementById('connectSoundBtn').classList.toggle('active-green', state.soundEnabled);
+    }
+
+    function toggleCalmMode() {
+      state.calmMode = !state.calmMode;
+      document.body.classList.toggle('calm-mode', state.calmMode);
+      document.getElementById('toggleCalmBtn').textContent = state.calmMode ? '🌿 Mode Tenang: Aktif' : '🌿 Mode Tenang: Mati';
+      document.getElementById('toggleCalmBtn').classList.toggle('active-blue', state.calmMode);
+      document.getElementById('connectCalmBtn').textContent = state.calmMode ? 'Aktif' : 'Mati';
+      document.getElementById('connectCalmBtn').classList.toggle('active-blue', state.calmMode);
+    }
+
+    function toggleVisualCue() {
+      state.visualCueEnabled = !state.visualCueEnabled;
+      document.getElementById('connectHintVisualBtn').textContent = state.visualCueEnabled ? 'Aktif' : 'Mati';
+      document.getElementById('connectHintVisualBtn').classList.toggle('active-blue', state.visualCueEnabled);
+      renderFlexiShape();
+    }
+
+    /* ============================================================
+       NAVIGASI TAB
+    ============================================================ */
+    function switchTab(tabName) {
+      playGentleTone('tap');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       MODUL 1: FLEXISHAPE (DCCS COGNITIVE FLEXIBILITY GAME)
+    ============================================================ */
+    const shapeItems = [
+      { id: 'c-pink', shape: 'circle', color: 'pink', label: 'Lingkaran Pink', size: 'besar' },
+      { id: 's-blue', shape: 'square', color: 'blue', label: 'Kotak Biru', size: 'besar' },
+      { id: 't-pink', shape: 'triangle', color: 'pink', label: 'Segitiga Pink', size: 'kecil' },
+      { id: 'c-blue', shape: 'circle', color: 'blue', label: 'Lingkaran Biru', size: 'kecil' },
+      { id: 's-pink', shape: 'square', color: 'pink', label: 'Kotak Pink', size: 'kecil' },
+      { id: 't-blue', shape: 'triangle', color: 'blue', label: 'Segitiga Biru', size: 'besar' }
+    ];
+
+    const rulesByLevel = {
+      0: [
+        { id: 'explore', title: 'Sentuh benda apa saja untuk mengenalnya!', cueText: 'Bebas Eksplorasi', cueSvg: '🌈', match: () => true }
+      ],
+      1: [
+        { id: 'color-pink', title: 'Sentuh semua yang berwarna PINK', cueText: 'Warna Pink', cueColor: '#E99CAE', match: item => item.color === 'pink' },
+        { id: 'color-blue', title: 'Sentuh semua yang berwarna BIRU', cueText: 'Warna Biru', cueColor: '#94BCE3', match: item => item.color === 'blue' }
+      ],
+      2: [
+        { id: 'color-pink', title: 'Sentuh semua yang berwarna PINK', cueText: 'Warna Pink', cueColor: '#E99CAE', match: item => item.color === 'pink' },
+        { id: 'shape-circle', title: 'Aturan Baru: Sentuh semua bentuk LINGKARAN', cueText: 'Bentuk Lingkaran', cueShape: 'circle', match: item => item.shape === 'circle' },
+        { id: 'shape-square', title: 'Aturan Baru: Sentuh semua bentuk KOTAK', cueText: 'Bentuk Kotak', cueShape: 'square', match: item => item.shape === 'square' }
+      ],
+      3: [
+        { id: 'color-blue', title: 'Sentuh semua yang berwarna BIRU', cueText: 'Warna Biru', cueColor: '#94BCE3', match: item => item.color === 'blue' },
+        { id: 'shape-triangle', title: 'Aturan Baru: Sentuh semua bentuk SEGITIGA', cueText: 'Bentuk Segitiga', cueShape: 'triangle', match: item => item.shape === 'triangle' },
+        { id: 'color-pink', title: 'Aturan Baru: Sentuh semua yang berwarna PINK', cueText: 'Warna Pink', cueColor: '#E99CAE', match: item => item.color === 'pink' },
+        { id: 'shape-circle', title: 'Aturan Baru: Sentuh semua bentuk LINGKARAN', cueText: 'Bentuk Lingkaran', cueShape: 'circle', match: item => item.shape === 'circle' }
+      ]
+    };
+
+    function getShapeSVG(shape, color, sizePx = 68) {
+      const fill = color === 'pink' ? '#E99CAE' : (color === 'blue' ? '#8FBCE6' : '#A9B7C0');
+      if (shape === 'circle') {
+        return `<svg viewBox="0 0 80 80" width="${sizePx}" height="${sizePx}"><circle cx="40" cy="40" r="30" fill="${fill}"/></svg>`;
+      }
+      if (shape === 'square') {
+        return `<svg viewBox="0 0 80 80" width="${sizePx}" height="${sizePx}"><rect x="12" y="12" width="56" height="56" rx="10" fill="${fill}"/></svg>`;
+      }
+      return `<svg viewBox="0 0 80 80" width="${sizePx}" height="${sizePx}"><polygon points="40,10 70,68 10,68" fill="${fill}"/></svg>`;
+    }
+
+    function setGameLevel(lvl) {
+      playGentleTone('tap');
+      state.game.level = lvl;
+      state.game.ruleIndex = 0;
+      state.game.matchedIds = [];
+      state.game.awaitingShift = false;
+      document.getElementById('shiftPreviewModal').classList.remove('show');
+      document.getElementById('stopPauseModal').classList.remove('show');
+      document.querySelectorAll('.level-pill').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.lvl) === lvl);
+      });
+      setFeedback('Ayo mulai! Tidak perlu terburu-buru ya.', 'normal');
+      renderFlexiShape();
+    }
+
+    function renderFlexiShape() {
+      const currentRules = rulesByLevel[state.game.level];
+      const rule = currentRules[state.game.ruleIndex % currentRules.length];
+
+      document.getElementById('rulePhaseLabel').textContent =
+        state.game.level === 0 ? 'MODE EKSPLORASI' : `ATURAN SAAT INI (LEVEL ${state.game.level})`;
+      document.getElementById('ruleTitleText').textContent = rule.title;
+
+      // Visual Cue Box
+      const cueEl = document.getElementById('ruleVisualCue');
+      if (!state.visualCueEnabled) {
+        cueEl.style.display = 'none';
+      } else {
+        cueEl.style.display = 'flex';
+        if (rule.cueColor) {
+          cueEl.innerHTML = `<span style="width:22px;height:22px;border-radius:50%;background:${rule.cueColor};display:inline-block;"></span> <span>${rule.cueText}</span>`;
+        } else if (rule.cueShape) {
+          cueEl.innerHTML = `${getShapeSVG(rule.cueShape, 'neutral', 24)} <span>${rule.cueText}</span>`;
+        } else {
+          cueEl.innerHTML = `<span>${rule.cueSvg}</span> <span>${rule.cueText}</span>`;
+        }
+      }
+
+      // Render 6 tombol bentuk
+      const grid = document.getElementById('shapesGrid');
+      grid.innerHTML = '';
+      shapeItems.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'shape-btn';
+        btn.id = 'btn-' + item.id;
+        btn.setAttribute('aria-label', item.label);
+        if (state.game.matchedIds.includes(item.id)) btn.classList.add('matched');
+        btn.innerHTML = getShapeSVG(item.shape, item.color);
+        btn.onclick = () => handleShapeTap(item, rule);
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('starCountDisplay').textContent = state.stars;
+    }
+
+    function handleShapeTap(item, rule) {
+      if (state.game.awaitingShift) return;
+
+      // Level 0: Eksplorasi bebas
+      if (state.game.level === 0) {
+        playGentleTone('match');
+        setFeedback(`Itu adalah ${item.label}! Bagus sekali mengenal bentuk dan warnanya.`, 'success');
+        return;
+      }
+
+      if (state.game.matchedIds.includes(item.id)) return;
+
+      const btn = document.getElementById('btn-' + item.id);
+      if (rule.match(item)) {
+        state.game.matchedIds.push(item.id);
+        btn.classList.add('matched');
+        btn.classList.remove('hint-pulse');
+        playGentleTone('match');
+
+        const totalTargets = shapeItems.filter(rule.match).length;
+        if (state.game.matchedIds.length >= totalTargets) {
+          // Aturan selesai!
+          playGentleTone('complete');
+          state.stars += 1;
+          state.stats.completed += 1;
+          saveState();
+          renderTokenBoard();
+          document.getElementById('starCountDisplay').textContent = state.stars;
+
+          setFeedback(`Hebat! Semua ${rule.cueText} sudah ditemukan! (+1 Bintang ⭐)`, 'success');
+          showShiftPreview();
+        } else {
+          const sisa = totalTargets - state.game.matchedIds.length;
+          setFeedback(`Bagus! Itu ${item.label}. Masih ada ${sisa} lagi.`, 'success');
+        }
+      } else {
+        // Umpan balik sangat lembut tanpa suara buzzer atau tanda salah merah
+        btn.classList.add('gentle-nudge');
+        setTimeout(() => btn.classList.remove('gentle-nudge'), 600);
+        setFeedback(`Itu ${item.label}. Yuk cari yang sesuai aturan: ${rule.cueText}. Kamu boleh tekan Bantuan!`, 'gentle');
+      }
+    }
+
+    function showShiftPreview() {
+      state.game.awaitingShift = true;
+      const currentRules = rulesByLevel[state.game.level];
+      const nextRule = currentRules[(state.game.ruleIndex + 1) % currentRules.length];
+      document.getElementById('previewNextText').innerHTML =
+        `Benda permainannya tetap sama, tapi aturannya akan berubah.<br>Aturan berikutnya: <strong>${nextRule.title}</strong>. Kamu mau mencoba sekarang?`;
+      document.getElementById('shiftPreviewModal').classList.add('show');
+    }
+
+    function confirmRuleShift() {
+      playGentleTone('tap');
+      state.game.ruleIndex += 1;
+      state.game.matchedIds = [];
+      state.game.awaitingShift = false;
+      state.stats.shifts += 1;
+      saveState();
+      document.getElementById('shiftPreviewModal').classList.remove('show');
+      setFeedback('Aturan baru dimulai! Kamu hebat berani mencoba perubahan.', 'normal');
+      renderFlexiShape();
+    }
+
+    function repeatCurrentRule() {
+      playGentleTone('tap');
+      state.game.matchedIds = [];
+      state.game.awaitingShift = false;
+      document.getElementById('shiftPreviewModal').classList.remove('show');
+      setFeedback('Kita ulangi aturan yang sama supaya makin nyaman ya!', 'normal');
+      renderFlexiShape();
+    }
+
+    function requestManualShift() {
+      if (state.game.level === 0) {
+        setGameLevel(1);
+        return;
+      }
+      playGentleTone('tap');
+      showShiftPreview();
+    }
+
+    function giveHint() {
+      playGentleTone('tap');
+      state.stats.helps += 1;
+      saveState();
+      const currentRules = rulesByLevel[state.game.level];
+      const rule = currentRules[state.game.ruleIndex % currentRules.length];
+      const candidate = shapeItems.find(item => rule.match(item) && !state.game.matchedIds.includes(item.id));
+      if (candidate) {
+        const el = document.getElementById('btn-' + candidate.id);
+        el.classList.add('hint-pulse');
+        setFeedback(`Lihat yang berkedip kuning lembut! Itu ${candidate.label}.`, 'gentle');
+      }
+    }
+
+    function triggerCalmBreak() {
+      playGentleTone('tap');
+      state.stats.stops += 1;
+      saveState();
+      document.getElementById('shiftPreviewModal').classList.remove('show');
+      document.getElementById('stopPauseModal').classList.add('show');
+      setFeedback('Sedang beristirahat dengan tenang. Tidak ada nilai yang berkurang.', 'normal');
+    }
+
+    function resumeFromBreak() {
+      playGentleTone('tap');
+      document.getElementById('stopPauseModal').classList.remove('show');
+      setFeedback('Selamat datang kembali! Lanjutkan sesuai kecepatanmu.', 'normal');
+    }
+
+    function setFeedback(msg, tone) {
+      const box = document.getElementById('gameFeedback');
+      box.textContent = msg;
+      box.className = 'feedback-box';
+      if (tone === 'success') box.classList.add('success');
+      if (tone === 'gentle') box.classList.add('gentle');
+    }
+
+    /* ============================================================
+       MODUL 2: JADWAL VISUAL, PERUBAHAN JADWAL, TIMER & TOKEN
+    ============================================================ */
+    const defaultSchedule = [
+      { id: 's1', title: 'Bangun & Rapikan Selimut', emoji: '🛏️', done: false },
+      { id: 's2', title: 'Cuci Muka & Sikat Gigi', emoji: '🪥', done: false },
+      { id: 's3', title: 'Sarapan Pagi', emoji: '🍚', done: false },
+      { id: 's4', title: 'Main di Taman', emoji: '🌳', done: false, changeable: true }
+    ];
+
+    let scheduleData = JSON.parse(JSON.stringify(defaultSchedule));
+    let scheduleChanged = false;
+
+    function renderSchedule() {
+      const todo = document.getElementById('todoList');
+      const done = document.getElementById('doneList');
+      todo.innerHTML = '';
+      done.innerHTML = '';
+
+      scheduleData.forEach(item => {
+        const div = document.createElement('div');
+        const isChangedItem = scheduleChanged && item.changeable;
+        div.className = 'sched-item' + (item.done ? ' done' : '') + (isChangedItem ? ' change-card' : '');
+        const displayTitle = isChangedItem ? 'Main Balok di Rumah (Jadwal Berubah)' : item.title;
+        const displayEmoji = isChangedItem ? '🧱' : item.emoji;
+
+        div.innerHTML = `
+          <div class="sched-info">
+            <span class="sched-emoji">${displayEmoji}</span>
+            <span>${displayTitle}</span>
+          </div>
+          <span style="font-size:13px; font-weight:900; color:${item.done ? 'var(--green-deep)' : 'var(--blue-deep)'};">
+            ${item.done ? 'Selesai ✓' : 'Ketuk ✓'}
+          </span>
+        `;
+        div.onclick = () => toggleScheduleItem(item.id);
+
+        if (item.done) done.appendChild(div);
+        else todo.appendChild(div);
+      });
+    }
+
+    function toggleScheduleItem(id) {
+      const item = scheduleData.find(s => s.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done) {
+        playGentleTone('match');
+        state.stars += 1;
+        saveState();
+        renderTokenBoard();
+        document.getElementById('starCountDisplay').textContent = state.stars;
+      } else {
+        playGentleTone('tap');
+      }
+      renderSchedule();
+    }
+
+    function toggleScheduleChange() {
+      playGentleTone('tap');
+      scheduleChanged = !scheduleChanged;
+      document.getElementById('scheduleChangeNotice').style.display = scheduleChanged ? 'block' : 'none';
+      renderSchedule();
+    }
+
+    function resetSchedule() {
+      playGentleTone('tap');
+      scheduleChanged = false;
+      document.getElementById('scheduleChangeNotice').style.display = 'none';
+      scheduleData = JSON.parse(JSON.stringify(defaultSchedule));
+      renderSchedule();
+    }
+
+    // Timer Visual Menyusut (Tanpa Angka Menegangkan)
+    let timerInterval = null;
+    function startVisualTimer(seconds) {
+      stopVisualTimer();
+      playGentleTone('tap');
+      let remaining = seconds;
+      const fill = document.getElementById('visualTimerFill');
+      const status = document.getElementById('timerStatusText');
+      fill.style.width = '100%';
+      status.textContent = 'Menunggu dengan tenang... warna menyusut perlahan 🌱';
+
+      timerInterval = setInterval(() => {
+        remaining -= 0.5;
+        const pct = Math.max(0, (remaining / seconds) * 100);
+        fill.style.width = pct + '%';
+
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          playGentleTone('complete');
+          status.textContent = '✨ Waktu menunggu selesai! Hebat sekali sudah bersabar.';
+        } else if (pct < 30) {
+          status.textContent = 'Tinggal sebentar lagi... 🌼';
+        }
+      }, 500);
+    }
+
+    function stopVisualTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('visualTimerFill').style.width = '100%';
+      document.getElementById('timerStatusText').textContent = 'Timer dihentikan. Siap kapan saja.';
+    }
+
+    // Token Board (5 Bintang)
+    function renderTokenBoard() {
+      const slotsEl = document.getElementById('tokenSlots');
+      slotsEl.innerHTML = '';
+      const cycleStars = state.stars % 5 === 0 && state.stars > 0 ? 5 : state.stars % 5;
+      for (let i = 0; i < 5; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'token-slot' + (i < cycleStars ? ' filled' : '');
+        slot.textContent = i < cycleStars ? '⭐' : '';
+        slotsEl.appendChild(slot);
+      }
+      document.getElementById('tokenRewardText').textContent =
+        cycleStars === 5
+          ? '🎉 5 Bintang Penuh! Waktunya hadiah favorit (main balon / istirahat senang)!'
+          : `Sudah ${cycleStars} dari 5 bintang! Selesai 5 bintang, boleh main balon! 🎈`;
+    }
+
+    function addManualStar() {
+      playGentleTone('complete');
+      state.stars += 1;
+      saveState();
+      renderTokenBoard();
+      document.getElementById('starCountDisplay').textContent = state.stars;
+    }
+
+    /* ============================================================
+       MODUL 3: EMOSI & PAPAN KOMUNIKASI (AAC)
+    ============================================================ */
+    function speakAAC(phrase, emoji) {
+      document.getElementById('aacDisplayBanner').textContent = `${emoji} "${phrase}"`;
+      playGentleTone('tap');
+      if (state.soundEnabled && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(phrase);
+          utter.lang = 'id-ID';
+          utter.rate = 0.9;
+          utter.pitch = 1.05;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    }
+
+    const emotionStories = [
+      {
+        prompt: '"Rina jatuh saat bermain di halaman. Bagaimana perasaan Rina?"',
+        correct: 'Sedih / Sakit',
+        options: [
+          { emoji: '😢', label: 'Sedih / Sakit' },
+          { emoji: '😄', label: 'Senang Sekali' },
+          { emoji: '😴', label: 'Mengantuk' }
+        ],
+        successMsg: 'Benar! Saat jatuh, Rina merasa sedih atau sakit. Kita bisa membantunya berdiri.'
+      },
+      {
+        prompt: '"Budi mendapat balon warna biru kesukaannya! Bagaimana wajah Budi?"',
+        correct: 'Senang / Gembira',
+        options: [
+          { emoji: '😠', label: 'Marah' },
+          { emoji: '😊', label: 'Senang / Gembira' },
+          { emoji: '😨', label: 'Takut' }
+        ],
+        successMsg: 'Tepat sekali! Budi tersenyum karena merasa senang mendapat balon.'
+      },
+      {
+        prompt: '"Tiba-tiba ada suara petir yang sangat keras. Bagaimana perasaan Siti?"',
+        correct: 'Kaget / Takut',
+        options: [
+          { emoji: '😨', label: 'Kaget / Takut' },
+          { emoji: '😋', label: 'Lapar' },
+          { emoji: '😄', label: 'Tertawa' }
+        ],
+        successMsg: 'Betul! Suara keras bisa membuat kaget atau takut. Siti boleh menutup telinga atau minta jeda.'
+      }
+    ];
+    let currentStoryIdx = 0;
+
+    function renderEmotionQuiz() {
+      const story = emotionStories[currentStoryIdx];
+      document.getElementById('emotionPrompt').textContent = story.prompt;
+      document.getElementById('emotionFeedback').textContent = 'Pilih ekspresi yang paling cocok ya!';
+      document.getElementById('emotionFeedback').style.color = 'var(--text-muted)';
+
+      const optContainer = document.getElementById('emotionOptions');
+      optContainer.innerHTML = '';
+      story.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'emo-choice';
+        btn.innerHTML = `<div style="font-size:40px;margin-bottom:6px;">${opt.emoji}</div><div>${opt.label}</div>`;
+        btn.onclick = () => {
+          if (opt.label === story.correct) {
+            btn.classList.add('correct');
+            playGentleTone('complete');
+            document.getElementById('emotionFeedback').textContent = '🌟 ' + story.successMsg;
+            document.getElementById('emotionFeedback').style.color = 'var(--green-deep)';
+          } else {
+            playGentleTone('tap');
+            document.getElementById('emotionFeedback').textContent = `Itu ekspresi ${opt.label}. Yuk coba bayangkan lagi situasinya ya!`;
+            document.getElementById('emotionFeedback').style.color = 'var(--yellow-deep)';
+          }
+        };
+        optContainer.appendChild(btn);
+      });
+    }
+
+    function nextEmotionStory() {
+      playGentleTone('tap');
+      currentStoryIdx = (currentStoryIdx + 1) % emotionStories.length;
+      renderEmotionQuiz();
+    }
+
+    /* ============================================================
+       MODUL 4: FLEXIPLAY CONNECT (ADAPTIVE ENGINE - SEC 6.3 PDF)
+    ============================================================ */
+    function updateConnectDashboard() {
+      document.getElementById('statCompleted').textContent = state.stats.completed;
+      document.getElementById('statShifts').textContent = state.stats.shifts;
+      document.getElementById('statHelps').textContent = state.stats.helps;
+      document.getElementById('statStops').textContent = state.stats.stops;
+
+      const rec = document.getElementById('adaptiveRecText');
+      if (state.stats.stops >= 2) {
+        rec.textContent = 'Kondisi: Anak beberapa kali memilih berhenti/jeda. Rekomendasi: Akhiri tanpa penalti, tinjau stimulus sensorik (aktifkan Mode Tenang atau matikan suara).';
+      } else if (state.stats.helps >= 3) {
+        rec.textContent = 'Kondisi: Anak sering meminta bantuan. Rekomendasi: Pertahankan aktivitas atau turunkan ke Level 1 dengan petunjuk visual lengkap.';
+      } else if (state.stats.completed >= 2 && state.stats.shifts >= 1) {
+        rec.textContent = 'Kondisi: Anak nyaman dengan variasi aturan. Rekomendasi: Tawarkan variasi tambahan (Color-to-Shape Shift di Level 2 atau Level 3) dengan preview.';
+      } else if (state.stats.completed >= 1) {
+        rec.textContent = 'Kondisi: Memahami aturan awal. Rekomendasi: Tawarkan preview perubahan aturan secara bertahap menggunakan tombol "Siap Berubah".';
+      } else {
+        rec.textContent = 'Kondisi: Masih mengenal objek. Rekomendasi: Pertahankan eksplorasi bebas di Level 0 atau aturan tunggal di Level 1.';
+      }
+    }
+
+    function resetAllStats() {
+      state.stars = 0;
+      state.stats = { completed: 0, shifts: 0, helps: 0, stops: 0 };
+      saveState();
+      renderTokenBoard();
+      document.getElementById('starCountDisplay').textContent = 0;
+    }
+
+    /* Inisialisasi Awal */
+    renderFlexiShape();
+    renderSchedule();
+    renderTokenBoard();
+    renderEmotionQuiz();
+    updateConnectDashboard();
+  </script>
+</body>
+</html>
